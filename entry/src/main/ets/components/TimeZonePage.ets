@@ -218,14 +218,17 @@ export struct TimeZonePage {
           .padding({ left: 24, right: 24 })
         } else {
           List({ scroller: this.listScroller }) {
-            ForEach(this.filteredList, (item: WorldCityRow) => {
-              ListItem() {
-                this.ZoneRow(item)
-              }
-              .onClick(() => {
-                this.onSelect(item)
+            Repeat<WorldCityRow>(this.filteredList)
+              .each((row: RepeatItem<WorldCityRow>) => {
+                ListItem() {
+                  this.ZoneRow(row)
+                }
+                .onClick(() => {
+                  this.onSelect(row.item)
+                })
               })
-            }, (item: WorldCityRow) => item.city)
+              .key((item: WorldCityRow): string => item.city)
+              .virtualScroll()
           }
           .width('100%')
           .layoutWeight(1)
@@ -269,14 +272,14 @@ export struct TimeZonePage {
   }
 
   @Builder
-  ZoneRow(item: WorldCityRow) {
+  ZoneRow(row: RepeatItem<WorldCityRow>) {
     Column() {
-      Text(item.city)
+      Text(row.item.city)
         .fontColor(this.theme.text)
         .fontSize(15)
         .fontWeight(FontWeight.Bold)
         .width('100%')
-      Text(`${formatGmtLabel(item.offsetMinutes)} · ${this.currentTime(item.offsetMinutes)}`)
+      Text(`${formatGmtLabel(row.item.offsetMinutes)} · ${this.currentTime(row.item.offsetMinutes)}`)
         .fontColor(this.theme.muted)
         .fontSize(12)
         .margin({ top: 6 })
